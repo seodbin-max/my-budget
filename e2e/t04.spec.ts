@@ -21,6 +21,7 @@ test('불러오기, 깨진 파일, 내보내기', async ({ page }) => {
   // 공유 창은 검사에서 누를 수 없어 내려받기로 확인한다.
   await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: () => false }))
   await page.goto('./')
+  await page.getByRole('button', { name: '설정' }).click()
   const stored = page.getByTestId('stored')
   const input = page.getByLabel('백업 불러오기')
   await expect(stored).toContainText('저장된 거래가 없어요')
@@ -36,6 +37,7 @@ test('불러오기, 깨진 파일, 내보내기', async ({ page }) => {
   await input.setInputFiles(file('{"app":'))
   await expect(page.getByRole('status').filter({ hasText: '기존 기록은 그대로' })).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: '설정' }).click()
   await expect(stored).toContainText('저장된 거래 3건')
 
   const download = page.waitForEvent('download')

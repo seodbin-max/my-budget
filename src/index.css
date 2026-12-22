@@ -146,3 +146,16 @@ body {
   word-break: keep-all;
   -webkit-text-size-adjust: 100%;
 }
+
+/* 분류 아이콘 타일. 색 값은 src/lib/categoryStyle.ts */
+.category-tile {
+  color: var(--tile);
+  background: var(--tile-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .category-tile {
+    color: var(--tile-dark);
+    background: var(--tile-bg-dark);
+  }
+}

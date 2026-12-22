@@ -1,0 +1,148 @@
+import type { ReactNode } from 'react'
+import { CategoryTile } from '@/components/CategoryTile'
+import type { HomeData } from '@/db/home'
+import { categoryStyle } from '@/lib/categoryStyle'
+import { categoryHighlights, monthLabel, nextCharge, paymentName, weekDays } from '@/lib/home'
+import { compactWon, formatWon } from '@/lib/money'
+import { monthOf } from '@/lib/date'
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+
+function Card({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section aria-label={label} className="mx-4 flex flex-col gap-4 rounded-card bg-surface p-5">
+      {children}
+    </section>
+  )
+}
+
+function Row({ tile, name, detail, amount }: { tile: ReactNode; name: string; detail: string; amount: string }) {
+  return (
+    <li className="flex min-h-12 items-center gap-3">
+      {tile}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium break-words">{name}</span>
+        <span className="text-14 text-mute">{detail}</span>
+      </span>
+      <span className="text-right font-bold whitespace-nowrap tabular-nums">{amount}</span>
+    </li>
+  )
+}
+
+export function ThisWeek({ data, today }: { data: HomeData; today: string }) {
+  const byId = new Map(data.categories.map((c) => [c.id, c]))
+  const list = data.transactions.filter((t) => t.kind === 'expense' && t.date === today)
+  return (
+    <Card label="이번 주">
+      <h2 className="m-0 text-20 font-bold">이번 주</h2>
+      {/* 날짜를 눌러 캘린더로 가는 것은 T08-1에서 */}
+      <ol className="m-0 grid list-none grid-cols-7 p-0 text-12">
+        {weekDays(data.transactions, today).map(({ date, amount }, weekday) => {
+          const isToday = date === today
+          return (
+            <li
+              key={date}
+              aria-current={isToday ? 'date' : undefined}
+              className={`flex min-w-0 flex-col items-center rounded-control py-2 ${isToday ? 'bg-navy text-onnavy' : 'text-mute'}`}
+            >
+              <span>{WEEKDAYS[weekday]}</span>
+              <span
+                className={`text-16 ${isToday ? 'font-bold text-white' : date > today ? 'font-medium' : 'font-medium text-ink'}`}
+              >
+                {Number(date.slice(8))}
+              </span>
+              <span className="min-h-4 tabular-nums">{amount === null ? '' : compactWon(amount)}</span>
+            </li>
+          )
+        })}
+      </ol>
+      {list.length === 0 ? (
+        <p className="m-0 text-14 text-mute">오늘은 아직 기록이 없어요</p>
+      ) : (
+        <ul aria-label="오늘 내역" className="m-0 flex list-none flex-col gap-2 p-0">
+          {list.map((t) => (
+            <Row
+              key={t.id}
+              tile={<CategoryTile category={byId.get(t.category)} />}
+              name={t.merchant || categoryStyle(byId.get(t.category)).name}
+              detail={`${categoryStyle(byId.get(t.category)).name} · ${paymentName(t.payment, data.cards)}`}
+              amount={formatWon(t.amount)}
+            />
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+export function WhereSpent({ data, month, today }: { data: HomeData; month: string; today: string }) {
+  const highlights = categoryHighlights(data.transactions, data.categories, month, today)
+  if (!highlights) return null
+  return (
+    <Card label="어디에 썼나요">
+      {/* 분류별 소비(전체)는 T08-6에서 */}
+      <h2 className="m-0 text-24 font-light">
+        <strong className="font-bold text-link">{categoryStyle(highlights.top.category).name}</strong>에
+        <br />
+        가장 많이 썼어요
+      </h2>
+      <div className="@container">
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-1.5 gap-y-4 p-0 @min-[18rem]:grid-cols-4">
+          {highlights.tiles.map((c) => (
+            <li key={c.id} className="flex min-w-0 flex-col items-center gap-1.5">
+              <CategoryTile category={c.category} size={52} />
+              <span className="flex max-w-full flex-col items-center">
+                <span className="max-w-full truncate text-12 text-sub">{categoryStyle(c.category).name}</span>
+                <span className="text-14 font-bold tabular-nums">{c.amount.toLocaleString('ko-KR')}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  )
+}
+
+export function Committed({
+  data,
+  committed,
+  month,
+  today,
+}: {
+  data: HomeData
+  committed: number
+  month: string
+  today: string
+}) {
+  const current = month === monthOf(today)
+  const next = current ? nextCharge(data, today) : null
+  if (committed === 0 && !next) return null
+  const category = data.categories.find((c) => c.id === next?.charge.category)
+  const name = next?.charge.merchant ?? ''
+  return (
+    <Card label="숨만 쉬어도 나가는 돈">
+      {/* 할부·고정 화면(펼치기)은 T08에서 */}
+      <h2 className="m-0 text-24 font-light">
+        {current ? '' : `${monthLabel(month, today)}엔 `}숨만 쉬어도
+        <br />
+        <strong className="font-bold tabular-nums">{formatWon(committed)}</strong>{' '}
+        {month < monthOf(today) ? '나갔어요' : '나가요'}
+      </h2>
+      {next && (
+        <ul aria-label="다음에 나갈 돈" className="m-0 list-none p-0">
+          <Row
+            tile={
+              <CategoryTile
+                category={category}
+                icon={name.includes('전기') ? 'zap' : name.includes('가스') ? 'flame' : undefined}
+              />
+            }
+            name={name}
+            detail={`${next.days}일 뒤 · ${paymentName(next.charge.payment, data.cards)}`}
+            amount={`${next.charge.needsCheck ? '약 ' : ''}${formatWon(next.charge.amount)}`}
+          />
+        </ul>
+      )}
+    </Card>
+  )
+}

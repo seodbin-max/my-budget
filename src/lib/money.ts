@@ -10,3 +10,13 @@ export function parseWon(text: string): number | null {
   const value = Number(digits)
   return Number.isSafeInteger(value) ? value : null
 }
+
+/** 좁은 자리에 쓰는 줄임. 1만 미만은 그대로, 100만 미만은 "2.9만", 그 이상은 "123만". 버림이다. */
+export function compactWon(amount: number): string {
+  const size = Math.abs(amount)
+  if (size < 10_000) return amount.toLocaleString('ko-KR')
+  const sign = amount < 0 ? '-' : ''
+  if (size >= 1_000_000) return `${sign}${Math.trunc(size / 10_000).toLocaleString('ko-KR')}만`
+  const tenth = Math.trunc(size / 1000)
+  return `${sign}${Math.trunc(tenth / 10)}${tenth % 10 ? `.${tenth % 10}` : ''}만`
+}

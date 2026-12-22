@@ -45,6 +45,17 @@ export function dateInMonth(month: string, day: number): string {
   return `${month}-${String(Math.min(day, lastDayOfMonth(month))).padStart(2, '0')}`
 }
 
+/** date에서 count일 뒤(음수면 앞) */
+export function addDays(date: string, count: number): string {
+  // 달력 계산만 한다. 시간대 변환이 아니다.
+  return new Date(Date.parse(`${date}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** 0 = 일요일 */
+export function weekdayOf(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay()
+}
+
 /** 형식이 맞고 달력에 있는 날짜인지 */
 export function isValidDate(date: string): boolean {
   if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date)) return false
