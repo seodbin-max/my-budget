@@ -29,6 +29,11 @@ const icons: Record<string, LucideIcon> = {
   zap: Zap,
 }
 
+/** 고정지출은 분류 색을 쓰고 전기·가스는 아이콘만 바꾼다(DESIGN.md). */
+export function utilityIcon(name: string): string | undefined {
+  return name.includes('전기') ? 'zap' : name.includes('가스') ? 'flame' : undefined
+}
+
 /** DESIGN.md 아이콘 타일. 크기는 44, 48, 52, 모서리는 크기의 34%. */
 export function CategoryTile({ category, size = 44, icon }: { category?: Category; size?: 44 | 48 | 52; icon?: string }) {
   const style = categoryStyle(category)

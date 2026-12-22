@@ -62,6 +62,11 @@ export async function setFixedAmount(
   })
 }
 
+/** 들어간 금액이 맞다고 확인한다. 규칙은 바꾸지 않아 다음 달은 이 금액을 따른다(D57). */
+export async function confirmFixed(id: string, month: string): Promise<void> {
+  await db.transactions.update(fixedId(id, month), { needsCheck: false })
+}
+
 /** 그 달은 만들지 않는다. 이미 들어갔으면 지운다. */
 export async function skipFixedMonth(id: string, month: string): Promise<FixedRule> {
   return db.transaction('rw', tables(), async () => {

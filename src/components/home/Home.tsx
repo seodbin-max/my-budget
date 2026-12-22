@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { BudgetSheet } from '@/components/budget/BudgetSheet'
 import { undoEntry, type SavedEntry } from '@/db/entry'
-import { loadHomeData, type HomeData } from '@/db/home'
-import { monthOf, toKoreaDate } from '@/lib/date'
+import type { HomeData } from '@/db/home'
+import { useHomeData } from '@/components/useHomeData'
+import { monthOf } from '@/lib/date'
 import { monthNumbers } from '@/lib/monthly'
 import { LivingBudgetBar } from './LivingBudgetBar'
 import { Committed, ThisWeek, WhereSpent } from './Sections'
@@ -11,33 +12,11 @@ import { Spending, TopBar } from './Summary'
 import { TabBar } from './TabBar'
 import { UndoToast } from './UndoToast'
 
-type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: HomeData; today: string }
-
-/** 열 때와 다시 돌아올 때 읽는다. 그사이 날짜가 바뀌었으면 고정·할부도 채워진다. */
-function useHomeData() {
-  const [state, setState] = useState<State>({ status: 'loading' })
-  const reload = useCallback(() => {
-    const today = toKoreaDate(new Date())
-    loadHomeData(today).then(
-      (data) => setState({ status: 'ready', data, today }),
-      () => setState({ status: 'error' }),
-    )
-  }, [])
-
-  useEffect(() => {
-    reload()
-    const onVisible = () => document.visibilityState === 'visible' && reload()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [reload])
-
-  return { state, reload }
-}
-
 export function Home({
   month: picked,
   onMonth,
   onSettings,
+  onPlans,
   onAdd,
   saved,
   onUndone,
@@ -46,6 +25,7 @@ export function Home({
   month: string | null
   onMonth: (month: string | null) => void
   onSettings: () => void
+  onPlans: () => void
   onAdd: () => void
   /** 방금 저장해서 되돌릴 수 있는 것 */
   saved: SavedEntry | null
@@ -72,6 +52,7 @@ export function Home({
             month={picked ?? monthOf(state.today)}
             onMonth={(next) => onMonth(next === monthOf(state.today) ? null : next)}
             onSettings={onSettings}
+            onPlans={onPlans}
             onChanged={reload}
           />
         )}
@@ -96,6 +77,7 @@ function Ready({
   month,
   onMonth,
   onSettings,
+  onPlans,
   onChanged,
 }: {
   data: HomeData
@@ -103,6 +85,7 @@ function Ready({
   month: string
   onMonth: (month: string) => void
   onSettings: () => void
+  onPlans: () => void
   /** 저장한 것이 바뀌어 다시 읽어야 한다 */
   onChanged: () => void
 }) {
@@ -125,7 +108,7 @@ function Ready({
       <div className="flex flex-col gap-3 py-3">
         {month === monthOf(today) && <ThisWeek data={data} today={today} />}
         <WhereSpent data={data} month={month} today={today} />
-        <Committed data={data} committed={numbers.committed} month={month} today={today} />
+        <Committed data={data} committed={numbers.committed} month={month} today={today} onOpen={onPlans} />
       </div>
       {budgetOpen && (
         <BudgetSheet

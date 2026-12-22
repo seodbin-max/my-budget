@@ -1,5 +1,6 @@
+import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { CategoryTile } from '@/components/CategoryTile'
+import { CategoryTile, utilityIcon } from '@/components/CategoryTile'
 import type { HomeData } from '@/db/home'
 import { categoryStyle } from '@/lib/categoryStyle'
 import { categoryHighlights, monthLabel, nextCharge, paymentName, weekDays } from '@/lib/home'
@@ -108,20 +109,22 @@ export function Committed({
   committed,
   month,
   today,
+  onOpen,
 }: {
   data: HomeData
   committed: number
   month: string
   today: string
+  onOpen: () => void
 }) {
   const current = month === monthOf(today)
   const next = current ? nextCharge(data, today) : null
-  if (committed === 0 && !next) return null
+  // 이번 달 몫이 없어도 할부·고정이 있으면 화면을 열 수 있어야 한다.
+  if (committed === 0 && !next && data.installments.length === 0 && data.fixedRules.length === 0) return null
   const category = data.categories.find((c) => c.id === next?.charge.category)
   const name = next?.charge.merchant ?? ''
   return (
     <Card label="숨만 쉬어도 나가는 돈">
-      {/* 할부·고정 화면(펼치기)은 T08에서 */}
       <h2 className="m-0 text-24 font-light">
         {current ? '' : `${monthLabel(month, today)}엔 `}숨만 쉬어도
         <br />
@@ -134,7 +137,7 @@ export function Committed({
             tile={
               <CategoryTile
                 category={category}
-                icon={name.includes('전기') ? 'zap' : name.includes('가스') ? 'flame' : undefined}
+                icon={utilityIcon(name)}
               />
             }
             name={name}
@@ -143,6 +146,15 @@ export function Committed({
           />
         </ul>
       )}
+      <button
+        type="button"
+        aria-label="할부·고정 펼치기"
+        className="-mb-2 flex min-h-11 items-center justify-center gap-1 rounded-cell text-14 text-mute focus-visible:outline-2 focus-visible:outline-link"
+        onClick={onOpen}
+      >
+        펼치기
+        <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} />
+      </button>
     </Card>
   )
 }

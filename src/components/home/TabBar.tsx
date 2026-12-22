@@ -1,10 +1,21 @@
 import { Calendar, ChartPie, House, Plus, ReceiptText, type LucideIcon } from 'lucide-react'
 
-function Tab({ icon: Icon, label, current }: { icon: LucideIcon; label: string; current?: boolean }) {
+function Tab({
+  icon: Icon,
+  label,
+  current,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  current?: boolean
+  onClick?: () => void
+}) {
   return (
     <button
       type="button"
       disabled={!current}
+      onClick={onClick}
       aria-current={current ? 'page' : undefined}
       className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-12 ${current ? 'font-bold text-link' : 'text-mute'}`}
     >
@@ -15,14 +26,14 @@ function Tab({ icon: Icon, label, current }: { icon: LucideIcon; label: string; 
 }
 
 /** 아래 탭. 홈과 + 말고는 각 작업(T08-1, T08-2, T11)에서 연다. */
-export function TabBar({ onAdd }: { onAdd: () => void }) {
+export function TabBar({ onAdd, onHome }: { onAdd: () => void; onHome?: () => void }) {
   return (
     <nav
       aria-label="아래 탭"
       className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 px-2 py-1">
-        <Tab icon={House} label="홈" current />
+        <Tab icon={House} label="홈" current onClick={onHome} />
         <Tab icon={Calendar} label="캘린더" />
         <button
           type="button"
