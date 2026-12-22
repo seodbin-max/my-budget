@@ -118,6 +118,21 @@ describe('이번 달 숫자', () => {
   ])('생활비의 %i%를 쓰면 %s', (percent, expected) => {
     expect(monthNumbers(withBudget(100000, percent * 1000), '2026-12', today).livingBudget?.status).toBe(expected)
   })
+  it('분류별 예산의 합이 생활비이고 전체 예산은 고정·할부를 더한 값', () => {
+    const budgets = [
+      ...data.budgets,
+      { month: '2026-11', scope: 'onward' as const, category: 'etc', amount: 600000 },
+      { month: '2026-12', scope: 'once' as const, category: 'delivery', amount: 200000 },
+    ]
+    expect(monthNumbers({ ...data, budgets }, '2026-12', today).livingBudget).toEqual({
+      budget: 1200000,
+      living: 800000,
+      remaining: 350000,
+      status: 'ok',
+    })
+    // 분류별 예산이 없던 달은 그대로다.
+    expect(monthNumbers({ ...data, budgets }, '2026-10', today).livingBudget).toBeNull()
+  })
   it('생활비가 0 이하이면 고정비가 예산보다 많은 상태', () => {
     expect(monthNumbers({ ...data, budgets: withBudget(400000, 0).budgets }, '2026-12', today).livingBudget).toEqual({
       budget: 400000,

@@ -28,6 +28,17 @@ export function budgetFor(budgets: readonly Budget[], month: string, category: s
   return onward?.amount ?? null
 }
 
+/** 그 달에 적용되는 분류별 예산의 합. 이것이 생활비다. 분류별 예산이 하나도 없으면 null */
+export function categoryBudgetSum(budgets: readonly Budget[], month: string): number | null {
+  const ids = new Set(budgets.flatMap((b) => (b.category === null ? [] : [b.category])))
+  let sum: number | null = null
+  for (const id of ids) {
+    const amount = budgetFor(budgets, month, id)
+    if (amount !== null) sum = (sum ?? 0) + amount
+  }
+  return sum
+}
+
 export function assertValidBudget(b: Budget): void {
   if (!isValidMonth(b.month)) throw new Error(`달이 올바르지 않아요: ${b.month}`)
   if (!Number.isSafeInteger(b.amount) || b.amount < 0) throw new Error('예산은 0 이상의 원 단위 정수여야 해요')

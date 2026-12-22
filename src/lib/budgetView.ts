@@ -1,8 +1,6 @@
 // 예산 바꾸기 화면(기획서 4-5)에 보이는 값. 화면과 분리된 순수 함수만 둔다.
-import { budgetFor } from './budget'
 import { monthOf, previousMonth } from './date'
 import { monthNumbers, upcomingCharges, type MonthData } from './monthly'
-import { monthSpending } from './summary'
 
 /** 숨만 쉬어도 나가는 돈을 고정과 할부로 나눈다. 예정된 것도 넣는다. */
 export function committedParts(data: MonthData, month: string, today: string): { fixed: number; installment: number } {
@@ -15,12 +13,13 @@ export function committedParts(data: MonthData, month: string, today: string): {
   return { fixed: total('fixed'), installment: total('installment') }
 }
 
-/** 지난달 예산(없으면 null)과 쓴 돈(기록이 없으면 null). 둘 다 없으면 null. */
+/** 지난달 생활비 예산(없으면 null)과 쓴 생활비(기록이 없으면 null). 둘 다 없으면 null. */
 export function previousMonthSummary(data: MonthData, month: string, today: string) {
   const before = previousMonth(month)
-  const budget = budgetFor(data.budgets, before)
+  const { livingBudget, variableSpending } = monthNumbers(data, before, today)
+  const budget = livingBudget?.living ?? null
   const recorded = data.transactions.some((t) => t.kind === 'expense' && monthOf(t.date) === before && t.date <= today)
-  const spent = recorded ? monthSpending(data.transactions, before, today).amount : null
+  const spent = recorded ? variableSpending : null
   return budget === null && spent === null ? null : { month: before, budget, spent }
 }
 

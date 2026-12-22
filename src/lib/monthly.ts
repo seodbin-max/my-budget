@@ -1,4 +1,4 @@
-import { budgetFor, type Budget } from './budget'
+import { budgetFor, categoryBudgetSum, type Budget } from './budget'
 import { monthOf } from './date'
 import { fixedCharge, type FixedRule } from './fixed'
 import { installmentCharges, type Installment } from './installment'
@@ -38,7 +38,7 @@ export type BudgetStatus = 'ok' | 'caution' | 'over' | 'fixedOver'
 
 export interface LivingBudget {
   budget: number
-  /** 예산 - 숨만 쉬어도 나가는 돈 */
+  /** 분류별 예산의 합. 전체 예산만 있던 달은 예산 - 숨만 쉬어도 나가는 돈 */
   living: number
   remaining: number
   status: BudgetStatus
@@ -69,10 +69,14 @@ export function monthNumbers(data: MonthData, month: string, today: string): Mon
   const upcoming = upcomingCharges(data, month, today).reduce((sum, t) => sum + t.amount, 0)
   const committed = paid + upcoming
   const variableSpending = spending - paid
-  const budget = budgetFor(data.budgets, month)
+  // 분류별 예산이 있으면 그 합이 생활비이고 전체 예산은 고정·할부를 더한 값이다.
+  // 분류별 예산이 없는 달은 전에 정해 둔 전체 예산을 그대로 쓴다.
+  const sum = categoryBudgetSum(data.budgets, month)
+  const total = budgetFor(data.budgets, month)
+  const budget = sum !== null ? sum + committed : total
 
   let livingBudget: LivingBudget | null = null
-  if (budget !== null) {
+  if (budget !== null && !(sum === 0 && committed === 0)) {
     const living = budget - committed
     livingBudget = { budget, living, remaining: living - variableSpending, status: status(living, variableSpending) }
   }

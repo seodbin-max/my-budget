@@ -1,18 +1,20 @@
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { CategoryTile } from '@/components/CategoryTile'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
-import { setBudget } from '@/db/budgets'
-import { budgetFor, type Budget } from '@/lib/budget'
+import { setBudgets } from '@/db/budgets'
+import type { HomeData } from '@/db/home'
+import { budgetFor, categoryBudgetSum, type Budget } from '@/lib/budget'
 import { committedParts, monthResults, previousMonthSummary } from '@/lib/budgetView'
 import { monthOf, previousMonth } from '@/lib/date'
 import { monthLabel } from '@/lib/home'
 import { formatWon } from '@/lib/money'
-import type { MonthData } from '@/lib/monthly'
+import { monthNumbers, variableCategoryTotals } from '@/lib/monthly'
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-link'
 
-/** 예산 바꾸기(기획서 4-5). 분류별 예산은 T08-6에서. */
+/** 예산 바꾸기(기획서 4-5). 분류별 예산을 쓰면 그 합이 생활비가 된다. */
 export function BudgetSheet({
   data,
   month,
@@ -20,21 +22,28 @@ export function BudgetSheet({
   onClose,
   onSaved,
 }: {
-  data: MonthData
+  data: HomeData
   month: string
   today: string
   onClose: () => void
   onSaved: () => void
 }) {
-  const current = budgetFor(data.budgets, month)
-  const [digits, setDigits] = useState(current === null ? '' : String(current))
+  // 숨긴 분류와 미분류는 이미 예산이 있을 때만 보인다.
+  const rows = [...data.categories]
+    .sort((a, b) => a.order - b.order)
+    .filter((c) => (!c.hidden && c.name !== '미분류') || budgetFor(data.budgets, month, c.id))
+  const [digits, setDigits] = useState<Record<string, string>>(() =>
+    Object.fromEntries(rows.map((c) => [c.id, String(budgetFor(data.budgets, month, c.id) || '')])),
+  )
   const [scope, setScope] = useState<Budget['scope']>('once')
   const [error, setError] = useState('')
   const saving = useRef(false)
 
-  const amount = digits === '' ? null : Number(digits)
+  const sum = rows.reduce((total, c) => total + Number(digits[c.id] || 0), 0)
+  // 분류별로 정하기 전에 쓰던 전체 예산
+  const oldTotal = categoryBudgetSum(data.budgets, month) === null ? monthNumbers(data, month, today).livingBudget : null
+  const spentBefore = variableCategoryTotals(data.transactions, previousMonth(month), today)
   const parts = committedParts(data, month, today)
-  const living = amount === null ? null : amount - parts.fixed - parts.installment
   const before = previousMonthSummary(data, month, today)
   const results = monthResults(data, today)
   const thisMonth = monthOf(today)
@@ -44,10 +53,14 @@ export function BudgetSheet({
 
   async function save() {
     if (saving.current) return
-    if (!amount) return setError('예산 금액을 써 주세요')
+    if (sum === 0) return setError('분류 예산을 하나 이상 써 주세요')
     saving.current = true
     try {
-      await setBudget({ month, scope, category: null, amount })
+      // 비운 분류는 전에 예산이 있었으면 0으로 저장해 지운다.
+      const list = rows
+        .map((c) => ({ month, scope, category: c.id, amount: Number(digits[c.id] || 0) }))
+        .filter((b) => b.amount > 0 || budgetFor(data.budgets, month, b.category) !== null)
+      await setBudgets(list)
       onSaved()
     } catch {
       saving.current = false
@@ -65,27 +78,28 @@ export function BudgetSheet({
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-baseline gap-1 border-b-2 border-pri pb-1">
-          <input
-            aria-label="한 달 예산"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="0"
-            className={`h-13 min-w-0 flex-1 border-0 bg-transparent p-0 text-32 font-bold tabular-nums placeholder:text-mute ${focus}`}
-            value={amount === null ? '' : amount.toLocaleString('ko-KR')}
-            onChange={(e) => {
-              setDigits(e.target.value.replace(/\D/g, '').slice(0, 12))
-              setError('')
-            }}
-          />
-          <span className="text-20 font-medium">원</span>
-        </div>
+        <dl data-testid="living-preview" className="m-0 flex flex-col gap-2 rounded-control bg-field p-4 tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-x-3" aria-live="polite">
+            <dt className="font-bold">쓸 수 있는 생활비</dt>
+            <dd className="m-0 ml-auto text-20 font-bold text-link">{sum === 0 ? '-' : formatWon(sum)}</dd>
+          </div>
+          <Line label="고정" value={`+ ${formatWon(parts.fixed)}`} />
+          <Line label="할부" value={`+ ${formatWon(parts.installment)}`} />
+          <div className="border-t border-bar pt-2">
+            <Line label="전체 예산" value={sum === 0 ? '-' : formatWon(sum + parts.fixed + parts.installment)} />
+          </div>
+        </dl>
+        {oldTotal && (
+          <p className="m-0 text-14 text-sub tabular-nums">
+            지금은 전체 예산 {formatWon(oldTotal.budget)}을 쓰고 있어요. 분류별로 정하면 그 합계로 바뀌어요.
+          </p>
+        )}
         {before && (
           <p className="m-0 text-14 text-mute tabular-nums">
             {before.month === previousMonth(thisMonth) ? '지난달' : monthLabel(before.month, today)}{' '}
             {[
-              before.budget !== null && `예산 ${formatWon(before.budget)}`,
-              before.spent !== null && `쓴 돈 ${formatWon(before.spent)}`,
+              before.budget !== null && `생활비 예산 ${formatWon(before.budget)}`,
+              before.spent !== null && `쓴 생활비 ${formatWon(before.spent)}`,
             ]
               .filter(Boolean)
               .join(', ')}
@@ -112,16 +126,39 @@ export function BudgetSheet({
         ))}
       </div>
 
-      <dl data-testid="living-preview" className="m-0 flex flex-col gap-2 rounded-control bg-field p-4 tabular-nums">
-        <Line label="예산" value={amount === null ? '-' : formatWon(amount)} />
-        <Line label="고정" value={`- ${formatWon(parts.fixed)}`} />
-        <Line label="할부" value={`- ${formatWon(parts.installment)}`} />
-        <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-bar pt-3" aria-live="polite">
-          <dt className="font-bold">쓸 수 있는 생활비</dt>
-          <dd className="m-0 ml-auto text-20 font-bold text-link">{living === null ? '-' : formatWon(living)}</dd>
-        </div>
-        {living !== null && living <= 0 && <p className="m-0 text-14 text-warn">고정비가 예산보다 많아요</p>}
-      </dl>
+      <section aria-label="분류별 예산" className="flex flex-col">
+        <h3 className="m-0 text-16 font-bold">분류별 예산</h3>
+        {rows.map((c) => {
+          const spent = spentBefore.get(c.id)?.amount
+          return (
+            <label key={c.id} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
+              <CategoryTile category={c} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-medium break-words">{c.name}</span>
+                {spent !== undefined && (
+                  <span className="text-14 text-mute tabular-nums">
+                    {month === thisMonth ? '지난달' : monthLabel(previousMonth(month), today)} {formatWon(spent)}
+                  </span>
+                )}
+              </span>
+              <input
+                aria-label={`${c.name} 예산`}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                className={`h-11 w-32 shrink-0 rounded-cell border border-edge bg-transparent px-3 text-right font-bold tabular-nums placeholder:text-mute ${focus}`}
+                value={digits[c.id] ? Number(digits[c.id]).toLocaleString('ko-KR') : ''}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '').slice(0, 9)
+                  setDigits((all) => ({ ...all, [c.id]: value }))
+                  setError('')
+                }}
+              />
+              <span aria-hidden="true">원</span>
+            </label>
+          )
+        })}
+      </section>
 
       {results.length > 0 && (
         <section aria-label="월별 결과" className="flex flex-col gap-2">
@@ -142,7 +179,11 @@ export function BudgetSheet({
         </section>
       )}
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="sticky bottom-0 mt-auto -mb-3 flex flex-col gap-3 bg-surface py-3">
+        <p className="m-0 flex flex-wrap justify-between gap-x-3 text-14 text-sub tabular-nums">
+          <span>분류 합계</span>
+          <strong className="ml-auto font-bold text-ink">{formatWon(sum)}</strong>
+        </p>
         {error && (
           <p role="alert" className="m-0 text-14 font-bold text-warn">
             {error}

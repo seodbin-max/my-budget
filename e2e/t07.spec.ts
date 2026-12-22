@@ -15,7 +15,10 @@ const backup = (spent: number) => ({
   fixedRules: [],
   budgets: [{ month: '2026-11', scope: 'onward', category: null, amount: 1000000 }],
   cards: [],
-  categories: [{ id: 'etc', name: '기타', icon: 'ellipsis', color: '#5d6777', order: 0, hidden: false, builtIn: true }],
+  categories: [
+    { id: 'etc', name: '기타', icon: 'ellipsis', color: '#5d6777', order: 1, hidden: false, builtIn: true },
+    { id: 'delivery', name: '배달', icon: 'bike', color: '#d9480f', order: 0, hidden: false, builtIn: true },
+  ],
   check: { weekday: 0, lastCheckedAt: null, history: [] },
   settings: { darkMode: 'system', textScale: 100, homeSections: [] },
   merchantCategory: {},
@@ -40,7 +43,7 @@ async function load(page: Page, spent: number) {
 async function change(page: Page, amount: string, scope: string) {
   await page.getByRole('button', { name: '예산 바꾸기' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByLabel('한 달 예산').fill(amount)
+  await sheet.getByLabel('기타 예산').fill(amount)
   await sheet.getByRole('button', { name: scope }).click()
   await sheet.getByRole('button', { name: '저장하기' }).click()
   await expect(sheet).toHaveCount(0)
@@ -69,24 +72,36 @@ for (const [scope, next] of [
   })
 }
 
-test('입력하는 동안 생활비가 바뀌고, 저장하지 않고 닫으면 그대로다', async ({ page }) => {
+test('분류별 예산의 합이 생활비가 되고, 저장하지 않고 닫으면 그대로다', async ({ page }) => {
   await load(page, 100000)
   await page.getByRole('button', { name: '예산 바꾸기' }).click()
   const sheet = page.getByRole('dialog')
-  const input = sheet.getByLabel('한 달 예산')
-  await expect(input).toHaveValue('1,000,000')
-  await expect(sheet).toContainText('지난달 예산 1,000,000원, 쓴 돈 920,000원')
-  await input.fill('1500000')
-  await expect(input).toHaveValue('1,500,000')
-  await expect(sheet.getByTestId('living-preview')).toContainText('1,500,000원')
+  const preview = sheet.getByTestId('living-preview')
+  await expect(sheet).toContainText('지금은 전체 예산 1,000,000원을 쓰고 있어요')
+  await expect(sheet).toContainText('지난달 생활비 예산 1,000,000원, 쓴 생활비 920,000원')
   await expect(sheet.getByRole('region', { name: '월별 결과' })).toContainText('900,000원 남음')
   await expect(sheet.getByRole('region', { name: '월별 결과' })).toContainText('80,000원 남음')
-  await input.fill('')
   await sheet.getByRole('button', { name: '저장하기' }).click()
-  await expect(sheet.getByRole('alert')).toHaveText('예산 금액을 써 주세요')
+  await expect(sheet.getByRole('alert')).toHaveText('분류 예산을 하나 이상 써 주세요')
+  await sheet.getByLabel('배달 예산').fill('300000')
+  await sheet.getByLabel('기타 예산').fill('500000')
+  await expect(sheet.getByLabel('기타 예산')).toHaveValue('500,000')
+  await expect(preview).toContainText('800,000원')
   await sheet.getByRole('button', { name: '닫기' }).click()
-  await expect(sheet).toHaveCount(0)
   await expect(living(page)).toContainText('생활비 900,000원 남았어요')
+
+  await page.getByRole('button', { name: '예산 바꾸기' }).click()
+  await sheet.getByLabel('배달 예산').fill('300000')
+  await sheet.getByLabel('기타 예산').fill('500000')
+  await sheet.getByRole('button', { name: '저장하기' }).click()
+  await expect(living(page)).toContainText('생활비 700,000원 남았어요')
+
+  // 한 분류를 비우면 합계에서 빠진다.
+  await page.getByRole('button', { name: '예산 바꾸기' }).click()
+  await expect(sheet.getByLabel('배달 예산')).toHaveValue('300,000')
+  await sheet.getByLabel('배달 예산').fill('')
+  await sheet.getByRole('button', { name: '저장하기' }).click()
+  await expect(living(page)).toContainText('생활비 400,000원 남았어요')
 })
 
 for (const [percent, message] of [
@@ -109,12 +124,12 @@ test('예산이 없으면 여기서 처음 정한다', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: '이번 달 예산 정하기' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByLabel('한 달 예산').fill('500000')
+  await sheet.getByLabel('기타 예산').fill('500000')
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
   await page.getByRole('button', { name: '이번 달 예산 정하기' }).click()
-  await expect(sheet.getByLabel('한 달 예산')).toHaveValue('')
-  await sheet.getByLabel('한 달 예산').fill('500000')
+  await expect(sheet.getByLabel('기타 예산')).toHaveValue('')
+  await sheet.getByLabel('기타 예산').fill('500000')
   await sheet.getByRole('button', { name: '저장하기' }).click()
   await expect(living(page)).toContainText('생활비 500,000원 남았어요')
 })
