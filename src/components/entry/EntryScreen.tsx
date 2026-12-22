@@ -24,7 +24,16 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-link'
 const control = `min-h-11 min-w-0 rounded-cell border-0 bg-transparent text-right font-medium text-ink disabled:text-mute ${focus}`
 const count = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
-export function EntryScreen({ onClose, onSaved }: { onClose: () => void; onSaved: (saved: SavedEntry) => void }) {
+export function EntryScreen({
+  date,
+  onClose,
+  onSaved,
+}: {
+  /** 캘린더의 빈 날에서 왔으면 그 날짜. 없으면 오늘 */
+  date?: string
+  onClose: () => void
+  onSaved: (saved: SavedEntry) => void
+}) {
   const [today] = useState(() => toKoreaDate(new Date()))
   const [data, setData] = useState<HomeData | 'error' | null>(null)
   const load = useCallback(() => {
@@ -50,7 +59,7 @@ export function EntryScreen({ onClose, onSaved }: { onClose: () => void; onSaved
           </Button>
         </div>
       )}
-      {data !== null && data !== 'error' && <Form data={data} today={today} onSaved={onSaved} />}
+      {data !== null && data !== 'error' && <Form data={data} today={today} initialDate={date ?? today} onSaved={onSaved} />}
     </main>
   )
 }
@@ -73,13 +82,23 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Form({ data, today, onSaved }: { data: HomeData; today: string; onSaved: (saved: SavedEntry) => void }) {
+function Form({
+  data,
+  today,
+  initialDate,
+  onSaved,
+}: {
+  data: HomeData
+  today: string
+  initialDate: string
+  onSaved: (saved: SavedEntry) => void
+}) {
   const [kind, setKind] = useState<EntryForm['kind']>('expense')
   const [digits, setDigits] = useState('')
   const [payment, setPayment] = useState('')
   const [category, setCategory] = useState('')
   const [merchant, setMerchant] = useState('')
-  const [date, setDate] = useState(today)
+  const [date, setDate] = useState(initialDate)
   const [months, setMonths] = useState(1)
   const [startFrom, setStartFrom] = useState(1)
   const [fixed, setFixed] = useState(false)

@@ -30,29 +30,31 @@ function Row({ tile, name, detail, amount }: { tile: ReactNode; name: string; de
   )
 }
 
-export function ThisWeek({ data, today }: { data: HomeData; today: string }) {
+export function ThisWeek({ data, today, onDay }: { data: HomeData; today: string; onDay: (date: string) => void }) {
   const byId = new Map(data.categories.map((c) => [c.id, c]))
   const list = data.transactions.filter((t) => t.kind === 'expense' && t.date === today)
   return (
     <Card label="이번 주">
       <h2 className="m-0 text-20 font-bold">이번 주</h2>
-      {/* 날짜를 눌러 캘린더로 가는 것은 T08-1에서 */}
-      <ol className="m-0 grid list-none grid-cols-7 p-0 text-12">
+      {/* 누르는 너비가 44px이 되게 카드 여백을 조금 쓴다. */}
+      <ol className="-mx-2 my-0 grid list-none grid-cols-7 p-0 text-12">
         {weekDays(data.transactions, today).map(({ date, amount }, weekday) => {
           const isToday = date === today
           return (
-            <li
-              key={date}
-              aria-current={isToday ? 'date' : undefined}
-              className={`flex min-w-0 flex-col items-center rounded-control py-2 ${isToday ? 'bg-navy text-onnavy' : 'text-mute'}`}
-            >
-              <span>{WEEKDAYS[weekday]}</span>
-              <span
-                className={`text-16 ${isToday ? 'font-bold text-white' : date > today ? 'font-medium' : 'font-medium text-ink'}`}
+            <li key={date} aria-current={isToday ? 'date' : undefined} className="flex min-w-0">
+              <button
+                type="button"
+                className={`flex min-w-0 flex-1 flex-col items-center rounded-control py-2 focus-visible:outline-2 focus-visible:outline-link ${isToday ? 'bg-navy text-onnavy' : 'text-mute'}`}
+                onClick={() => onDay(date)}
               >
-                {Number(date.slice(8))}
-              </span>
-              <span className="min-h-4 tabular-nums">{amount === null ? '' : compactWon(amount)}</span>
+                <span>{WEEKDAYS[weekday]}</span>
+                <span
+                  className={`text-16 ${isToday ? 'font-bold text-white' : date > today ? 'font-medium' : 'font-medium text-ink'}`}
+                >
+                  {Number(date.slice(8))}
+                </span>
+                <span className="min-h-4 tabular-nums">{amount === null ? '' : compactWon(amount)}</span>
+              </button>
             </li>
           )
         })}

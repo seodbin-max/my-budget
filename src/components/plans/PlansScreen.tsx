@@ -16,7 +16,15 @@ import { InstallmentSheet } from './InstallmentSheet'
 import { focus, Line, shortMonth } from './parts'
 
 /** 할부·고정(기획서 4-4). 늘 이번 달을 보여준다. */
-export function PlansScreen({ onBack, onAdd }: { onBack: () => void; onAdd: () => void }) {
+export function PlansScreen({
+  onBack,
+  onAdd,
+  onCalendar,
+}: {
+  onBack: () => void
+  onAdd: () => void
+  onCalendar: () => void
+}) {
   const { state, reload } = useHomeData()
   return (
     <div className="min-h-dvh bg-surface pb-[calc(env(safe-area-inset-bottom)+88px)]">
@@ -38,7 +46,7 @@ export function PlansScreen({ onBack, onAdd }: { onBack: () => void; onAdd: () =
         )}
         {state.status === 'ready' && <Ready data={state.data} today={state.today} onChanged={reload} />}
       </main>
-      <TabBar onAdd={onAdd} onHome={onBack} />
+      <TabBar onAdd={onAdd} onHome={onBack} onCalendar={onCalendar} />
     </div>
   )
 }

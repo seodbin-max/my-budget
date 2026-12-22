@@ -14,7 +14,7 @@ function Tab({
   return (
     <button
       type="button"
-      disabled={!current}
+      disabled={!current && !onClick}
       onClick={onClick}
       aria-current={current ? 'page' : undefined}
       className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-12 ${current ? 'font-bold text-link' : 'text-mute'}`}
@@ -25,16 +25,26 @@ function Tab({
   )
 }
 
-/** 아래 탭. 홈과 + 말고는 각 작업(T08-1, T08-2, T11)에서 연다. */
-export function TabBar({ onAdd, onHome }: { onAdd: () => void; onHome?: () => void }) {
+/** 아래 탭. 소비 패턴과 내역은 각 작업(T08-2, T11)에서 연다. */
+export function TabBar({
+  current = 'home',
+  onAdd,
+  onHome,
+  onCalendar,
+}: {
+  current?: 'home' | 'calendar'
+  onAdd: () => void
+  onHome?: () => void
+  onCalendar?: () => void
+}) {
   return (
     <nav
       aria-label="아래 탭"
       className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 px-2 py-1">
-        <Tab icon={House} label="홈" current onClick={onHome} />
-        <Tab icon={Calendar} label="캘린더" />
+        <Tab icon={House} label="홈" current={current === 'home'} onClick={onHome} />
+        <Tab icon={Calendar} label="캘린더" current={current === 'calendar'} onClick={onCalendar} />
         <button
           type="button"
           aria-label="기록하기"

@@ -17,6 +17,8 @@ export function Home({
   onMonth,
   onSettings,
   onPlans,
+  onCalendar,
+  onDay,
   onAdd,
   saved,
   onUndone,
@@ -26,6 +28,9 @@ export function Home({
   onMonth: (month: string | null) => void
   onSettings: () => void
   onPlans: () => void
+  onCalendar: () => void
+  /** "이번 주"의 날짜를 눌렀다 */
+  onDay: (date: string) => void
   onAdd: () => void
   /** 방금 저장해서 되돌릴 수 있는 것 */
   saved: SavedEntry | null
@@ -53,6 +58,7 @@ export function Home({
             onMonth={(next) => onMonth(next === monthOf(state.today) ? null : next)}
             onSettings={onSettings}
             onPlans={onPlans}
+            onDay={onDay}
             onChanged={reload}
           />
         )}
@@ -66,7 +72,7 @@ export function Home({
           }}
         />
       )}
-      <TabBar onAdd={onAdd} />
+      <TabBar onAdd={onAdd} onCalendar={onCalendar} />
     </div>
   )
 }
@@ -78,6 +84,7 @@ function Ready({
   onMonth,
   onSettings,
   onPlans,
+  onDay,
   onChanged,
 }: {
   data: HomeData
@@ -86,6 +93,7 @@ function Ready({
   onMonth: (month: string) => void
   onSettings: () => void
   onPlans: () => void
+  onDay: (date: string) => void
   /** 저장한 것이 바뀌어 다시 읽어야 한다 */
   onChanged: () => void
 }) {
@@ -106,7 +114,7 @@ function Ready({
         </div>
       </header>
       <div className="flex flex-col gap-3 py-3">
-        {month === monthOf(today) && <ThisWeek data={data} today={today} />}
+        {month === monthOf(today) && <ThisWeek data={data} today={today} onDay={onDay} />}
         <WhereSpent data={data} month={month} today={today} />
         <Committed data={data} committed={numbers.committed} month={month} today={today} onOpen={onPlans} />
       </div>
