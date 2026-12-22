@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { undoEntry, type SavedEntry } from '@/db/entry'
 import { loadHomeData, type HomeData } from '@/db/home'
 import { monthOf, toKoreaDate } from '@/lib/date'
 import { monthNumbers } from '@/lib/monthly'
@@ -7,6 +8,7 @@ import { LivingBudgetBar } from './LivingBudgetBar'
 import { Committed, ThisWeek, WhereSpent } from './Sections'
 import { Spending, TopBar } from './Summary'
 import { TabBar } from './TabBar'
+import { UndoToast } from './UndoToast'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: HomeData; today: string }
 
@@ -35,11 +37,18 @@ export function Home({
   month: picked,
   onMonth,
   onSettings,
+  onAdd,
+  saved,
+  onUndone,
 }: {
   /** 고른 달. null이면 이번 달을 따라간다. */
   month: string | null
   onMonth: (month: string | null) => void
   onSettings: () => void
+  onAdd: () => void
+  /** 방금 저장해서 되돌릴 수 있는 것 */
+  saved: SavedEntry | null
+  onUndone: () => void
 }) {
   const { state, reload } = useHomeData()
 
@@ -65,7 +74,16 @@ export function Home({
           />
         )}
       </main>
-      <TabBar />
+      {saved && (
+        <UndoToast
+          onUndo={async () => {
+            await undoEntry(saved)
+            onUndone()
+            reload()
+          }}
+        />
+      )}
+      <TabBar onAdd={onAdd} />
     </div>
   )
 }

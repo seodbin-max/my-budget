@@ -94,3 +94,14 @@ export async function cancelInstallment(id: string, today: string): Promise<Inst
     return after
   })
 }
+
+/** 저장한 할부를 되돌린다. 할부와 들어간 회차(한 번에 갚은 건 포함)가 모두 사라진다. */
+export async function removeInstallment(id: string): Promise<void> {
+  await db.transaction('rw', tables(), async () => {
+    const installment = await db.installments.get(id)
+    if (!installment) return
+    const rounds = Array.from({ length: installment.months }, (_, i) => roundId(id, i + 1))
+    await db.transactions.bulkDelete([...rounds, payoffId(id)])
+    await db.installments.delete(id)
+  })
+}

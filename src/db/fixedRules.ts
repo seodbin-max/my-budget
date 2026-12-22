@@ -1,5 +1,11 @@
 import { addMonths, dateInMonth, monthOf, previousMonth } from '@/lib/date'
-import { assertValidFixedRule, changeFixedAmount, fixedId, type FixedRule } from '@/lib/fixed'
+import {
+  assertValidFixedRule,
+  changeFixedAmount,
+  fixedId,
+  fixedMonthOf,
+  type FixedRule,
+} from '@/lib/fixed'
 import { db } from './db'
 import { fillDue } from './schedule'
 
@@ -77,5 +83,14 @@ export async function endFixedRule(id: string, today: string): Promise<FixedRule
       const endMonth = r.endMonth !== null && r.endMonth < last ? r.endMonth : last
       return { ...r, endMonth: endMonth < r.startMonth ? addMonths(r.startMonth, -1) : endMonth }
     })
+  })
+}
+
+/** 저장한 고정 규칙을 되돌린다. 규칙과 그 규칙으로 들어간 거래가 모두 사라진다. */
+export async function removeFixedRule(id: string): Promise<void> {
+  await db.transaction('rw', tables(), async () => {
+    const ids = await db.transactions.toCollection().primaryKeys()
+    await db.transactions.bulkDelete(ids.filter((key) => fixedMonthOf(id, key) !== null))
+    await db.fixedRules.delete(id)
   })
 }

@@ -30,6 +30,17 @@ const table: CategoryStyle[] = [
 
 const unknown = table[table.length - 1]!
 
+// 기획서 7번 "처음 들어 있는 분류 18개"의 순서
+const DEFAULT_ORDER = [
+  '배달', '외식·카페', '식료품·편의점', '반려묘', '생활·가전', '뷰티·위생', '패션', '교통·차량', '여행·숙박',
+  '의료·건강', '주거·공과금', '통신·구독', '문화·취미·게임', '교육·도서', '투자·트레이딩', '기부·선물', '기타', '미분류',
+]
+
+export const DEFAULT_CATEGORIES: readonly Category[] = DEFAULT_ORDER.map((name, order) => {
+  const style = table.find((s) => s.name === name)!
+  return { id: `builtin-${order + 1}`, name, icon: style.icon, color: style.colors[0], order, hidden: false, builtIn: true }
+})
+
 /** 색은 저장된 색 → 이름 순, 아이콘은 저장된 아이콘 → 이름 순으로 표에서 찾는다. */
 export function categoryStyle(category: Category | undefined): CategoryStyle {
   if (!category) return unknown

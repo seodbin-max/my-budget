@@ -14,8 +14,8 @@ function Tab({ icon: Icon, label, current }: { icon: LucideIcon; label: string; 
   )
 }
 
-/** 아래 탭. 홈 말고는 각 작업(T06, T08-1, T08-2, T11)에서 연다. */
-export function TabBar() {
+/** 아래 탭. 홈과 + 말고는 각 작업(T08-1, T08-2, T11)에서 연다. */
+export function TabBar({ onAdd }: { onAdd: () => void }) {
   return (
     <nav
       aria-label="아래 탭"
@@ -24,8 +24,13 @@ export function TabBar() {
       <div className="mx-auto grid max-w-md grid-cols-5 px-2 py-1">
         <Tab icon={House} label="홈" current />
         <Tab icon={Calendar} label="캘린더" />
-        <button type="button" aria-label="기록하기" disabled className="grid place-items-center">
-          <span className="grid size-13 place-items-center rounded-[34%] bg-off text-white">
+        <button
+          type="button"
+          aria-label="기록하기"
+          className="grid place-items-center rounded-control focus-visible:outline-2 focus-visible:outline-link"
+          onClick={onAdd}
+        >
+          <span className="grid size-13 place-items-center rounded-[34%] bg-pri text-white">
             <Plus aria-hidden="true" size={28} strokeWidth={2} />
           </span>
         </button>
