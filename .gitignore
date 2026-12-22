@@ -9,3 +9,7 @@ dist/
 가계부-이전용*.json
 가계부-백업*.json
 이전-확인표*
+# 빌드와 테스트 결과
+*.tsbuildinfo
+test-results/
+playwright-report/

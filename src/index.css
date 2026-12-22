@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  font-weight: 300;
+  font-display: swap;
+  src: url('./assets/fonts/SpoqaHanSansNeo-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/SpoqaHanSansNeo-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/SpoqaHanSansNeo-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/SpoqaHanSansNeo-Bold.woff2') format('woff2');
+}
+
+/* 값은 DESIGN.md 1번 표와 같다. 다크 모드 직접 고르기는 T13-2에서. */
+:root {
+  color-scheme: light dark;
+  --ground: #f1f3f6;
+  --surface: #ffffff;
+  --field: #f1f3f6;
+  --line: #e6e9ef;
+  --edge: #7f8798;
+  --ink: #1b1e28;
+  --sub: #4d5364;
+  --mute: #636979;
+  --pri: #3d5bdb;
+  --link: #3d5bdb;
+  --tint: #e6ebfd;
+  --mark: #3d5bdb;
+  --soft: #c9d3f8;
+  --navy: #2b3147;
+  --onnavy: #c9cfe6;
+  --white: #ffffff;
+  --bar: #cfd6e2;
+  --off: #7f8798;
+  --good: #0a7562;
+  --goodbar: #12a88d;
+  --goodtint: #dff5ef;
+  --heavy: #ffe0d8;
+  --warn: #c8321f;
+  --amber: #ffb324;
+  --onamber: #3a2600;
+  --dim: #8b8f99;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #14161c;
+    --surface: #1d2028;
+    --field: #282c37;
+    --line: #30343f;
+    --edge: #7f8798;
+    --ink: #f2f4f8;
+    --sub: #b9bfcd;
+    --mute: #a9afbf;
+    --pri: #4a66e0;
+    --link: #8ea2ff;
+    --tint: #2b3560;
+    --mark: #7c93ff;
+    --soft: #3b477c;
+    --navy: #3d4666;
+    --onnavy: #c9cfe6;
+    --white: #ffffff;
+    --bar: #454c5e;
+    --off: #5c6374;
+    --good: #5fcbb5;
+    --goodbar: #3fb79f;
+    --goodtint: #1f3f3b;
+    --heavy: #5a2f2c;
+    --warn: #ff9d8c;
+    --amber: #ffb324;
+    --onamber: #3a2600;
+    --dim: #0b0c10;
+  }
+}
+
+/* DESIGN.md에 있는 색, 글자 크기, 모서리만 쓸 수 있게 Tailwind 기본값을 지운다. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-mute: var(--mute);
+  --color-pri: var(--pri);
+  --color-link: var(--link);
+  --color-tint: var(--tint);
+  --color-mark: var(--mark);
+  --color-soft: var(--soft);
+  --color-navy: var(--navy);
+  --color-onnavy: var(--onnavy);
+  --color-white: var(--white);
+  --color-bar: var(--bar);
+  --color-off: var(--off);
+  --color-good: var(--good);
+  --color-goodbar: var(--goodbar);
+  --color-goodtint: var(--goodtint);
+  --color-heavy: var(--heavy);
+  --color-warn: var(--warn);
+  --color-amber: var(--amber);
+  --color-onamber: var(--onamber);
+  --color-dim: var(--dim);
+
+  --text-*: initial;
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
+  --text-32: 2rem;
+  --text-40: 2.5rem;
+
+  --radius-*: initial;
+  --radius-cell: 12px;
+  --radius-control: 16px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+
+  --font-sans: 'Spoqa Han Sans Neo', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  -webkit-text-size-adjust: 100%;
+}
