@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+# 개인 지출 정보: 절대 올리지 않기
+*.xlsx
+*.xls
+*.csv
+가계부-이전용*.json
+가계부-백업*.json
+이전-확인표*
