@@ -4,7 +4,7 @@
 
 ## 2026-12-22 / T01 뼈대와 아이폰 확인 (Sonnet) — 아이폰 확인 대기
 - 한 일: Vite + React + TS(strict), Tailwind, PWA(오프라인 저장), 글꼴 4종, DESIGN.md 색·크기 변수, 임시 저장 확인 화면, 검사·배포 워크플로.
-- 확인한 것: 테스트 3개, 타입 검사, 빌드 통과. 화면 흐름 3개는 이 컴퓨터에 WebKit이 없어 Chromium으로 통과. 390x844 라이트·다크, 375x667 화면 확인.
+- 확인한 것: 테스트 3개, 타입 검사, 빌드 통과. 화면 흐름 3개는 이 컴퓨터에 WebKit이 없어 Chromium으로 통과, GitHub 검사에서는 WebKit으로 통과(오프라인 1개는 WebKit에서 건너뜀). 390x844 라이트·다크, 375x667 화면 확인.
 - 남은 문제: 배포 전. (1) GitHub 저장소 Settings → Pages → Source를 "GitHub Actions"로 (2) 작업 브랜치를 main에 합치기 (3) 아이폰에서 확인. npm audit 중간 등급 4건은 빌드 도구(workbox-build) 쪽이고 앱에 들어가지 않음.
 - 다음 작업: 아이폰 확인 후 T01 체크. 그 다음 T02. 임시 화면과 임시 저장소(src/db/testStore.ts)는 T02·T05에서 지움.
 
