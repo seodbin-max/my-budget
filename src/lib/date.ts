@@ -23,6 +23,17 @@ export function previousMonth(month: string): string {
   return m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, '0')}`
 }
 
+/** month에서 count달 뒤(음수면 앞) */
+export function addMonths(month: string, count: number): string {
+  const [year, m] = month.split('-').map(Number) as [number, number]
+  const total = year * 12 + (m - 1) + count
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
+export function isValidMonth(month: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(month)
+}
+
 export function lastDayOfMonth(month: string): number {
   const [year, m] = month.split('-').map(Number) as [number, number]
   // 달력 계산만 한다. 시간대 변환이 아니다.
