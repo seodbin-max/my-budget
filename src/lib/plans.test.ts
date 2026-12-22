@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { committedParts } from './budgetView'
-import type { FixedRule } from './fixed'
+import { changeFixedAmount, fixedAmount, type FixedRule } from './fixed'
 import { installmentCharges, splitAmount, type Installment } from './installment'
 import type { MonthData } from './monthly'
 import { fixedRows, installmentRows, nextFixedCharge, payOffMinDate, rounds } from './plans'
@@ -130,5 +130,21 @@ describe('할부 목록', () => {
     expect(payOffMinDate(installment('a'), today)).toBe('2026-12-10')
     expect(payOffMinDate(installment('a', { purchaseDate: '2026-12-30' }), today)).toBe('2026-12-30')
     expect(payOffMinDate(installment('a', { startFrom: 6 }), today)).toBe('2026-09-10')
+  })
+})
+
+describe('이번 달만 바꾼 다음 달 금액', () => {
+  const nextAmount = (variable: boolean, recorded: Transaction[]) => {
+    const changed = changeFixedAmount(rule('a', 25, 50_000, { variable }), '2026-12', 61_000, 'once')
+    return fixedAmount(changed, '2027-01', recorded)
+  }
+
+  it('달라지는 금액은 고친 금액을 따른다(들어가기 전에도)', () => {
+    expect(nextAmount(true, [])).toBe(61_000)
+    expect(nextAmount(true, [stored('a:2026-12', '2026-12-25', 61_000)])).toBe(61_000)
+  })
+
+  it('정해진 금액은 원래대로 돌아간다', () => {
+    expect(nextAmount(false, [])).toBe(50_000)
   })
 })

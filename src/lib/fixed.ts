@@ -87,7 +87,10 @@ export function dueFixedMonths(rule: FixedRule, today: string): string[] {
   return months
 }
 
-/** 금액 바꾸기. "once"는 그 달만, "onward"는 그 달부터 계속. */
+/**
+ * 금액 바꾸기. "once"는 그 달만, "onward"는 그 달부터 계속.
+ * 달라지는 금액은 "once"로 고쳐도 다음 달이 그 금액을 따른다(D90).
+ */
 export function changeFixedAmount(
   rule: FixedRule,
   month: string,
@@ -97,8 +100,9 @@ export function changeFixedAmount(
   const earlier = rule.amounts.filter((a) => a.from < month)
   if (scope === 'onward') return { ...rule, amounts: [...earlier, { from: month, amount }] }
 
-  const next = addMonths(month, 1)
   const later = rule.amounts.filter((a) => a.from > month)
+  if (rule.variable) return { ...rule, amounts: [...earlier, { from: month, amount }, ...later] }
+  const next = addMonths(month, 1)
   // 다음 달부터는 원래 금액으로 돌아간다.
   if (!later.some((a) => a.from === next)) later.unshift({ from: next, amount: entryFor(rule, next).amount })
   return { ...rule, amounts: [...earlier, { from: month, amount }, ...later] }
