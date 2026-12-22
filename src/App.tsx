@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { BackupSection } from '@/components/BackupSection'
 import { Button } from '@/components/ui/button'
 import { loadTestNumber, saveTestNumber } from '@/db/testStore'
 import { formatWon, parseWon } from '@/lib/money'
@@ -8,7 +9,7 @@ type Saved =
   | { state: 'error' }
   | { state: 'ready'; value: number | null }
 
-/** T01 아이폰 확인용 임시 화면. T05에서 홈 화면으로 바꾼다. */
+/** T01 아이폰 확인용 임시 화면. T05에서 홈 화면으로 바꾼다. 백업 구역은 설정(T13-2)으로 옮길 때까지 남긴다. */
 export default function App() {
   const [saved, setSaved] = useState<Saved>({ state: 'loading' })
   const [text, setText] = useState('')
@@ -84,6 +85,8 @@ export default function App() {
           저장
         </Button>
       </form>
+
+      <BackupSection />
 
       <p className="mt-8 text-14 text-mute">
         사파리의 공유 버튼 → "홈 화면에 추가"를 누른 뒤, 홈 화면 아이콘으로 열어서 확인하세요.
