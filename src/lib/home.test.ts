@@ -67,6 +67,8 @@ describe('예산', () => {
     expect(barParts({ ...living, remaining: -100 })).toEqual({ committed: 400_000, used: 1_100_100, remaining: 0 })
     expect(usedPercent(living)).toBe(40)
     expect(usedPercent({ ...living, living: 1000, remaining: 199 })).toBe(80)
+    expect(usedPercent({ ...living, living: 1000, remaining: 0 })).toBe(100)
+    expect(usedPercent({ ...living, living: 1_000_000, remaining: -1 })).toBe(101)
   })
 })
 

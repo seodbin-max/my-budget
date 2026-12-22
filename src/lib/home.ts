@@ -36,9 +36,10 @@ export function dailyAllowance(remaining: number, month: string, today: string):
   return Math.floor(remaining / (lastDayOfMonth(month) - Number(today.slice(8)) + 1))
 }
 
-/** 생활비를 몇 % 썼는지(버림). 생활비가 0보다 클 때만 부른다. */
+/** 생활비를 몇 % 썼는지. 버리되, 넘었을 때는 올려서 "초과 100%"가 나오지 않게 한다. 생활비가 0보다 클 때만 부른다. */
 export function usedPercent({ living, remaining }: LivingBudget): number {
-  return Math.floor(((living - remaining) * 100) / living)
+  const percent = ((living - remaining) * 100) / living
+  return remaining < 0 ? Math.ceil(percent) : Math.floor(percent)
 }
 
 /** 예산 막대의 세 조각 크기(원). 넘었으면 남은 조각은 0. */

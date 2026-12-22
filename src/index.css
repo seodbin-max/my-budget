@@ -147,6 +147,19 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* DESIGN.md 시트: 아래에서 0.25초. 동작 줄이기면 없앤다. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-panel {
+    animation: sheet-up 0.25s ease-out;
+  }
+}
+
 /* 분류 아이콘 타일. 색 값은 src/lib/categoryStyle.ts */
 .category-tile {
   color: var(--tile);

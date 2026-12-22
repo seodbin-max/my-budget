@@ -3,24 +3,26 @@ import { barParts, dailyAllowance, monthLabel, usedPercent } from '@/lib/home'
 import { compactWon, formatWon } from '@/lib/money'
 import type { LivingBudget } from '@/lib/monthly'
 
-// 예산 바꾸기 화면은 T07에서 연다.
-const budgetButton = 'min-h-11 shrink-0 rounded-cell px-3.5 text-14 font-bold text-mute'
+const budgetButton = 'min-h-11 shrink-0 rounded-cell px-3.5 font-bold focus-visible:outline-2 focus-visible:outline-link'
 
 export function LivingBudgetBar({
   livingBudget,
   month,
   today,
+  onBudget,
 }: {
   livingBudget: LivingBudget | null
   month: string
   today: string
+  /** 예산 바꾸기를 연다. 지난 달에는 버튼이 없다. */
+  onBudget: () => void
 }) {
   const past = month < monthOf(today)
   if (!livingBudget) {
     if (past) return null
     const which = month === monthOf(today) ? '이번 달' : monthLabel(month, today)
     return (
-      <button type="button" disabled className={`${budgetButton} h-14 w-full rounded-control bg-field text-16`}>
+      <button type="button" className={`${budgetButton} h-14 w-full rounded-control bg-field text-16`} onClick={onBudget}>
         {which} 예산 정하기
       </button>
     )
@@ -44,7 +46,7 @@ export function LivingBudgetBar({
         <Bar livingBudget={livingBudget} />
       )}
       {!past && status === 'fixedOver' && (
-        <button type="button" disabled className={`${budgetButton} h-12 w-full rounded-control bg-field text-16`}>
+        <button type="button" className={`${budgetButton} h-12 w-full rounded-control bg-field text-16`} onClick={onBudget}>
           예산 바꾸기
         </button>
       )}
@@ -59,7 +61,7 @@ export function LivingBudgetBar({
               </>
             )}
           </p>
-          <button type="button" disabled className={`${budgetButton} bg-surface`}>
+          <button type="button" className={`${budgetButton} bg-surface text-14`} onClick={onBudget}>
             예산 바꾸기
           </button>
         </div>

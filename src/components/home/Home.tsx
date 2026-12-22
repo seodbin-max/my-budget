@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { BudgetSheet } from '@/components/budget/BudgetSheet'
 import { undoEntry, type SavedEntry } from '@/db/entry'
 import { loadHomeData, type HomeData } from '@/db/home'
 import { monthOf, toKoreaDate } from '@/lib/date'
@@ -71,6 +72,7 @@ export function Home({
             month={picked ?? monthOf(state.today)}
             onMonth={(next) => onMonth(next === monthOf(state.today) ? null : next)}
             onSettings={onSettings}
+            onChanged={reload}
           />
         )}
       </main>
@@ -94,13 +96,17 @@ function Ready({
   month,
   onMonth,
   onSettings,
+  onChanged,
 }: {
   data: HomeData
   today: string
   month: string
   onMonth: (month: string) => void
   onSettings: () => void
+  /** 저장한 것이 바뀌어 다시 읽어야 한다 */
+  onChanged: () => void
 }) {
+  const [budgetOpen, setBudgetOpen] = useState(false)
   const numbers = monthNumbers(data, month, today)
   return (
     <>
@@ -108,7 +114,12 @@ function Ready({
         <TopBar month={month} today={today} onMonth={onMonth} onSettings={onSettings} />
         <div className="flex flex-col gap-5 px-5 pt-3">
           <Spending transactions={data.transactions} amount={numbers.spending} month={month} today={today} />
-          <LivingBudgetBar livingBudget={numbers.livingBudget} month={month} today={today} />
+          <LivingBudgetBar
+            livingBudget={numbers.livingBudget}
+            month={month}
+            today={today}
+            onBudget={() => setBudgetOpen(true)}
+          />
         </div>
       </header>
       <div className="flex flex-col gap-3 py-3">
@@ -116,6 +127,19 @@ function Ready({
         <WhereSpent data={data} month={month} today={today} />
         <Committed data={data} committed={numbers.committed} month={month} today={today} />
       </div>
+      {budgetOpen && (
+        <BudgetSheet
+          key={month}
+          data={data}
+          month={month}
+          today={today}
+          onClose={() => setBudgetOpen(false)}
+          onSaved={() => {
+            setBudgetOpen(false)
+            onChanged()
+          }}
+        />
+      )}
     </>
   )
 }
