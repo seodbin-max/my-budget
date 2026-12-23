@@ -172,3 +172,14 @@ body {
     background: var(--tile-bg-dark);
   }
 }
+
+/* 도넛에서 고른 분류 */
+.category-stroke {
+  stroke: var(--tile);
+}
+
+@media (prefers-color-scheme: dark) {
+  .category-stroke {
+    stroke: var(--tile-dark);
+  }
+}

@@ -34,22 +34,26 @@ export function utilityIcon(name: string): string | undefined {
   return name.includes('전기') ? 'zap' : name.includes('가스') ? 'flame' : undefined
 }
 
-/** DESIGN.md 아이콘 타일. 크기는 44, 48, 52, 모서리는 크기의 34%. */
-export function CategoryTile({ category, size = 44, icon }: { category?: Category; size?: 44 | 48 | 52; icon?: string }) {
-  const style = categoryStyle(category)
-  const Icon = icons[icon ?? style.icon] ?? CircleQuestionMark
-  const [color, background, darkColor, darkBackground] = style.colors
-  const vars = {
+/** 분류 색을 CSS 변수로. category-tile, category-stroke 클래스가 라이트·다크를 고른다. */
+export function categoryVars(category: Category | undefined): CSSProperties {
+  const [color, background, darkColor, darkBackground] = categoryStyle(category).colors
+  return {
     '--tile': color,
     '--tile-bg': background,
     '--tile-dark': darkColor,
     '--tile-bg-dark': darkBackground,
   } as CSSProperties
+}
+
+/** DESIGN.md 아이콘 타일. 크기는 44, 48, 52, 모서리는 크기의 34%. */
+export function CategoryTile({ category, size = 44, icon }: { category?: Category; size?: 44 | 48 | 52; icon?: string }) {
+  const style = categoryStyle(category)
+  const Icon = icons[icon ?? style.icon] ?? CircleQuestionMark
   return (
     <span
       aria-hidden="true"
       className={`category-tile grid shrink-0 place-items-center rounded-[34%] ${size === 52 ? 'size-13' : size === 48 ? 'size-12' : 'size-11'}`}
-      style={vars}
+      style={categoryVars(category)}
     >
       <Icon size={size === 52 ? 28 : size === 48 ? 26 : 24} strokeWidth={1.8} fill="currentColor" fillOpacity={0.2} />
     </span>

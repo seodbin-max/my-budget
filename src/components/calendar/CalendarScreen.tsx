@@ -29,6 +29,7 @@ export function CalendarScreen({
   view,
   onView,
   onHome,
+  onPattern,
   onAdd,
   saved,
   onUndone,
@@ -36,6 +37,7 @@ export function CalendarScreen({
   view: CalendarView
   onView: (view: CalendarView) => void
   onHome: () => void
+  onPattern: () => void
   onAdd: (date?: string) => void
   saved: SavedEntry | null
   onUndone: () => void
@@ -66,7 +68,7 @@ export function CalendarScreen({
           }}
         />
       )}
-      <TabBar current="calendar" onAdd={() => onAdd()} onHome={onHome} />
+      <TabBar current="calendar" onAdd={() => onAdd()} onHome={onHome} onPattern={onPattern} />
     </div>
   )
 }

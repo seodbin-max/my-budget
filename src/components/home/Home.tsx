@@ -18,6 +18,7 @@ export function Home({
   onSettings,
   onPlans,
   onCalendar,
+  onPattern,
   onDay,
   onAdd,
   saved,
@@ -29,6 +30,7 @@ export function Home({
   onSettings: () => void
   onPlans: () => void
   onCalendar: () => void
+  onPattern: () => void
   /** "이번 주"의 날짜를 눌렀다 */
   onDay: (date: string) => void
   onAdd: () => void
@@ -72,7 +74,7 @@ export function Home({
           }}
         />
       )}
-      <TabBar onAdd={onAdd} onCalendar={onCalendar} />
+      <TabBar onAdd={onAdd} onCalendar={onCalendar} onPattern={onPattern} />
     </div>
   )
 }

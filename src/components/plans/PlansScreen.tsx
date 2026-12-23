@@ -20,10 +20,12 @@ export function PlansScreen({
   onBack,
   onAdd,
   onCalendar,
+  onPattern,
 }: {
   onBack: () => void
   onAdd: () => void
   onCalendar: () => void
+  onPattern: () => void
 }) {
   const { state, reload } = useHomeData()
   return (
@@ -46,7 +48,7 @@ export function PlansScreen({
         )}
         {state.status === 'ready' && <Ready data={state.data} today={state.today} onChanged={reload} />}
       </main>
-      <TabBar onAdd={onAdd} onHome={onBack} onCalendar={onCalendar} />
+      <TabBar onAdd={onAdd} onHome={onBack} onCalendar={onCalendar} onPattern={onPattern} />
     </div>
   )
 }

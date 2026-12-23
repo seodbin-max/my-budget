@@ -25,17 +25,19 @@ function Tab({
   )
 }
 
-/** 아래 탭. 소비 패턴과 내역은 각 작업(T08-2, T11)에서 연다. */
+/** 아래 탭. 내역은 T11에서 연다. */
 export function TabBar({
   current = 'home',
   onAdd,
   onHome,
   onCalendar,
+  onPattern,
 }: {
-  current?: 'home' | 'calendar'
+  current?: 'home' | 'calendar' | 'pattern'
   onAdd: () => void
   onHome?: () => void
   onCalendar?: () => void
+  onPattern?: () => void
 }) {
   return (
     <nav
@@ -55,7 +57,7 @@ export function TabBar({
             <Plus aria-hidden="true" size={28} strokeWidth={2} />
           </span>
         </button>
-        <Tab icon={ChartPie} label="소비 패턴" />
+        <Tab icon={ChartPie} label="소비 패턴" current={current === 'pattern'} onClick={onPattern} />
         <Tab icon={ReceiptText} label="내역" />
       </div>
     </nav>
