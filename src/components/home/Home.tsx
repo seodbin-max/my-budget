@@ -7,7 +7,7 @@ import { useHomeData } from '@/components/useHomeData'
 import { monthOf } from '@/lib/date'
 import { monthNumbers } from '@/lib/monthly'
 import { LivingBudgetBar } from './LivingBudgetBar'
-import { Committed, ThisWeek, WhereSpent } from './Sections'
+import { CardPerformances, Committed, ThisWeek, WhereSpent } from './Sections'
 import { Spending, TopBar } from './Summary'
 import { TabBar } from './TabBar'
 import { UndoToast } from './UndoToast'
@@ -19,6 +19,7 @@ export function Home({
   onPlans,
   onCalendar,
   onPattern,
+  onCards,
   onDay,
   onAdd,
   saved,
@@ -31,6 +32,7 @@ export function Home({
   onPlans: () => void
   onCalendar: () => void
   onPattern: () => void
+  onCards: () => void
   /** "이번 주"의 날짜를 눌렀다 */
   onDay: (date: string) => void
   onAdd: () => void
@@ -60,6 +62,7 @@ export function Home({
             onMonth={(next) => onMonth(next === monthOf(state.today) ? null : next)}
             onSettings={onSettings}
             onPlans={onPlans}
+            onCards={onCards}
             onDay={onDay}
             onChanged={reload}
           />
@@ -86,6 +89,7 @@ function Ready({
   onMonth,
   onSettings,
   onPlans,
+  onCards,
   onDay,
   onChanged,
 }: {
@@ -95,6 +99,7 @@ function Ready({
   onMonth: (month: string) => void
   onSettings: () => void
   onPlans: () => void
+  onCards: () => void
   onDay: (date: string) => void
   /** 저장한 것이 바뀌어 다시 읽어야 한다 */
   onChanged: () => void
@@ -119,6 +124,7 @@ function Ready({
         {month === monthOf(today) && <ThisWeek data={data} today={today} onDay={onDay} />}
         <WhereSpent data={data} month={month} today={today} />
         <Committed data={data} committed={numbers.committed} month={month} today={today} onOpen={onPlans} />
+        {month === monthOf(today) && <CardPerformances data={data} today={today} onOpen={onCards} />}
       </div>
       {budgetOpen && (
         <BudgetSheet

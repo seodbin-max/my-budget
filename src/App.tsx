@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CardsScreen } from '@/components/cards/CardsScreen'
 import { CalendarScreen, type CalendarView } from '@/components/calendar/CalendarScreen'
 import { EntryScreen } from '@/components/entry/EntryScreen'
 import { Home } from '@/components/home/Home'
@@ -11,7 +12,7 @@ import type { SavedEntry } from '@/db/entry'
 const UNDO_MS = 5000
 
 export default function App() {
-  const [screen, setScreen] = useState<'home' | 'settings' | 'entry' | 'plans' | 'calendar' | 'pattern'>('home')
+  const [screen, setScreen] = useState<'home' | 'settings' | 'entry' | 'plans' | 'calendar' | 'pattern' | 'cards'>('home')
   // 설정에 다녀와도 보던 달이 유지된다.
   const [month, setMonth] = useState<string | null>(null)
   const [view, setView] = useState<CalendarView>({ month: null, day: null })
@@ -19,6 +20,8 @@ export default function App() {
   // 캘린더나 소비 패턴에서 연 입력은 끝나면 그 화면으로 돌아온다.
   const [entry, setEntry] = useState<{ from: 'home' | 'calendar' | 'pattern'; date?: string }>({ from: 'home' })
   const [saved, setSaved] = useState<SavedEntry | null>(null)
+  // 카드 실적은 홈과 설정에서 연다. 뒤로 가면 온 곳으로.
+  const [cardsFrom, setCardsFrom] = useState<'home' | 'settings'>('home')
 
   useEffect(() => {
     if (!saved) return
@@ -31,7 +34,12 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
-  if (screen === 'settings') return <SettingsScreen onBack={() => open('home')} />
+  const openCards = (from: 'home' | 'settings') => {
+    setCardsFrom(from)
+    open('cards')
+  }
+
+  if (screen === 'settings') return <SettingsScreen onBack={() => open('home')} onCards={() => openCards('settings')} />
   const add = (from: 'home' | 'calendar' | 'pattern' = 'home', date?: string) => {
     setSaved(null)
     setEntry({ from, date })
@@ -47,6 +55,17 @@ export default function App() {
     open('pattern')
   }
 
+  if (screen === 'cards') {
+    return (
+      <CardsScreen
+        onBack={() => open(cardsFrom)}
+        onHome={() => open('home')}
+        onAdd={() => add()}
+        onCalendar={() => calendar()}
+        onPattern={openPattern}
+      />
+    )
+  }
   if (screen === 'plans') {
     return (
       <PlansScreen
@@ -104,6 +123,7 @@ export default function App() {
       onPlans={() => open('plans')}
       onCalendar={() => calendar()}
       onPattern={openPattern}
+      onCards={() => openCards('home')}
       onDay={(date) => calendar({ month: date.slice(0, 7), day: date })}
       onAdd={() => add()}
       saved={saved}

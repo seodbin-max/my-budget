@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { CardSheet } from '@/components/cards/CardSheet'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { saveEntry, type SavedEntry } from '@/db/entry'
@@ -17,11 +18,14 @@ import { defaultStartMonth } from '@/lib/fixed'
 import { monthLabel } from '@/lib/home'
 import { MAX_MONTHS, MIN_MONTHS } from '@/lib/installment'
 import { normalizeMerchant } from '@/lib/merchant'
-import { formatWon } from '@/lib/money'
+import { compactWon, formatWon } from '@/lib/money'
+import { activePerformances } from '@/lib/performance'
 import { CategoryButtons, PaymentButtons, Segmented } from './Choices'
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-link'
 const control = `min-h-11 min-w-0 rounded-cell border-0 bg-transparent text-right font-medium text-ink disabled:text-mute ${focus}`
+/** 카드 버튼은 좁아서 100만 이상은 줄인다. */
+const buttonWon = (amount: number) => (amount >= 1_000_000 ? compactWon(amount) : formatWon(amount))
 const count = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 export function EntryScreen({
@@ -107,6 +111,9 @@ function Form({
   const [variable, setVariable] = useState(false)
   const [start, setStart] = useState<'this' | 'next'>('next')
   const [error, setError] = useState('')
+  // 여기서 카드를 더해도 쓰던 칸이 지워지지 않게 따로 둔다.
+  const [cards, setCards] = useState(data.cards)
+  const [addingCard, setAddingCard] = useState(false)
   const saving = useRef(false)
 
   const expense = kind === 'expense'
@@ -135,10 +142,15 @@ function Form({
   const preview = installmentPreview(amount, installmentMonths, date)
   const notices = entryNotices(form, data.transactions)
   const usedByPayment = sortByRecentUse(
-    data.cards.filter((c) => c.active),
+    cards.filter((c) => c.active),
     data.transactions,
     (t) => t.payment,
     today,
+  )
+  const remaining = new Map(
+    activePerformances({ ...data, cards }, today).flatMap(({ card, status }) =>
+      status ? [[card.id, status.done ? '실적 채움' : `${buttonWon(status.remaining)} 남음`] as const] : [],
+    ),
   )
   const usedByCategory = sortByRecentUse(
     data.categories.filter((c) => !c.hidden),
@@ -193,8 +205,26 @@ function Form({
       </Question>
 
       <Question title={expense ? '어떤 카드로 냈나요?' : '어디에서 옮겼나요?'}>
-        <PaymentButtons cards={usedByPayment} value={payment} onChange={setPayment} />
+        <PaymentButtons
+          cards={usedByPayment}
+          value={payment}
+          onChange={setPayment}
+          details={remaining}
+          onAddCard={() => setAddingCard(true)}
+        />
       </Question>
+      {addingCard && (
+        <CardSheet
+          cards={cards}
+          categories={data.categories}
+          onClose={() => setAddingCard(false)}
+          onSaved={(card) => {
+            setCards((all) => [...all, card])
+            setPayment(card.id)
+            setAddingCard(false)
+          }}
+        />
+      )}
 
       {expense && (
         <Question title="어디에 썼나요?">

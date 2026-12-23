@@ -1,11 +1,14 @@
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { CardPicture } from '@/components/cards/CardPicture'
+import { PerfBar, shortStatus } from '@/components/cards/parts'
 import { CategoryTile, utilityIcon } from '@/components/CategoryTile'
 import type { HomeData } from '@/db/home'
 import { categoryStyle } from '@/lib/categoryStyle'
 import { categoryHighlights, monthLabel, nextCharge, paymentName, weekDays } from '@/lib/home'
 import { compactWon, formatWon } from '@/lib/money'
 import { monthOf } from '@/lib/date'
+import { activePerformances } from '@/lib/performance'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -157,6 +160,42 @@ export function Committed({
         펼치기
         <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} />
       </button>
+    </Card>
+  )
+}
+
+/** 카드마다 막대와 남은 금액. 지금 기간의 이야기라 이번 달에만 보인다. */
+export function CardPerformances({ data, today, onOpen }: { data: HomeData; today: string; onOpen: () => void }) {
+  const list = activePerformances(data, today)
+  if (list.length === 0) return null
+  return (
+    <Card label="카드 실적">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="m-0 text-20 font-bold">카드 실적</h2>
+        <button
+          type="button"
+          aria-label="카드 실적 자세히"
+          className="-my-2 flex min-h-11 items-center gap-1 rounded-cell text-14 whitespace-nowrap text-mute focus-visible:outline-2 focus-visible:outline-link"
+          onClick={onOpen}
+        >
+          자세히
+          <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} />
+        </button>
+      </div>
+      <ul className="m-0 flex list-none flex-col gap-4 p-0">
+        {list.map((p) => (
+          <li key={p.card.id} className="flex items-center gap-3.5">
+            <CardPicture color={p.card.color} />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="flex flex-wrap justify-between gap-x-3 text-14 tabular-nums">
+                <span className="font-medium break-words">{p.card.name}</span>
+                <span className={`ml-auto font-bold ${p.status?.done ? 'text-good' : ''}`}>{shortStatus(p)}</span>
+              </span>
+              {p.status && <PerfBar percent={p.status.percent} done={p.status.done} />}
+            </span>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }

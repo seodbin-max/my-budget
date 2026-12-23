@@ -1,5 +1,5 @@
 import { addMonths, dateInMonth, isValidDate, monthOf } from './date'
-import type { Transaction } from './transaction'
+import type { PerfOverride, Transaction } from './transaction'
 
 /** 기획서 7번의 할부 */
 export interface Installment {
@@ -15,6 +15,8 @@ export interface Installment {
   /** 지출에 반영을 시작하는 회차(1부터). 그 전 회차는 낸 것으로만 계산한다. */
   startFrom: number
   status: 'active' | 'paidOff' | 'cancelled'
+  /** 카드 실적에 직접 넣거나 뺀 표시. 없으면 카드 규칙을 따른다. */
+  perfOverride?: PerfOverride
 }
 
 export const MIN_MONTHS = 2

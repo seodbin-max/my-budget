@@ -1,6 +1,7 @@
 // 입력 화면의 고르는 버튼들: 둘 중 하나, 결제수단, 분류
-import { Banknote, ChevronDown, ChevronUp, Landmark, type LucideIcon } from 'lucide-react'
+import { Banknote, ChevronDown, ChevronUp, Landmark, Plus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
+import { CardPicture } from '@/components/cards/CardPicture'
 import { CategoryTile } from '@/components/CategoryTile'
 import type { Card, Category } from '@/lib/records'
 
@@ -35,21 +36,6 @@ export function Segmented<T extends string>({
   )
 }
 
-/** 카드 그림: 54:34 단색 바탕 + 칩 + 짧은 줄 */
-function CardPicture({ color }: { color: string }) {
-  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1]
-  const [r, g, b] = hex ? [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) : [0, 0, 0]
-  // 밝은 카드에는 어두운 칩을 그려야 보인다.
-  const ink = 0.299 * r! + 0.587 * g! + 0.114 * b! > 150 ? 'var(--onamber)' : 'var(--white)'
-  return (
-    <svg aria-hidden="true" width="44" height="28" viewBox="0 0 54 34" className="shrink-0">
-      <rect x="0.5" y="0.5" width="53" height="33" rx="5" fill={color} stroke="var(--white)" strokeOpacity="0.25" />
-      <rect x="7" y="11" width="10" height="8" rx="2" fill={ink} fillOpacity="0.75" />
-      <path d="M7 26h15M42 26h5" stroke={ink} strokeOpacity="0.7" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 function IconPicture({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span aria-hidden="true" className="grid h-7 w-11 shrink-0 place-items-center text-sub">
@@ -62,10 +48,15 @@ export function PaymentButtons({
   cards,
   value,
   onChange,
+  details,
+  onAddCard,
 }: {
   cards: readonly Card[]
   value: string
   onChange: (payment: string) => void
+  /** 카드 id → 이름 아래에 보일 말(실적까지 남은 금액) */
+  details: ReadonlyMap<string, string>
+  onAddCard: () => void
 }) {
   const options = [
     ...cards.map((c) => ({ id: c.id, name: c.name, picture: <CardPicture color={c.color} /> })),
@@ -83,9 +74,20 @@ export function PaymentButtons({
           onClick={() => onChange(id)}
         >
           {picture}
-          <span className="min-w-0 font-bold break-words">{name}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="font-bold break-words">{name}</span>
+            {details.has(id) && <span className="text-14 text-sub tabular-nums">{details.get(id)}</span>}
+          </span>
         </button>
       ))}
+      <button
+        type="button"
+        className={`flex min-h-16 min-w-0 items-center gap-2.5 rounded-control border-2 border-transparent bg-field px-3 text-left ${focus}`}
+        onClick={onAddCard}
+      >
+        <IconPicture icon={Plus} />
+        <span className="min-w-0 font-bold">카드 추가</span>
+      </button>
     </div>
   )
 }

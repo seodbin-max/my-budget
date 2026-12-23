@@ -16,7 +16,11 @@ export interface Transaction {
   kind: 'expense' | 'saving'
   source: 'import' | 'manual' | 'fixed' | 'installment'
   needsCheck: boolean
+  /** 카드 실적에 직접 넣거나 뺀 표시. 없으면 카드 규칙을 따른다. */
+  perfOverride?: PerfOverride
 }
+
+export type PerfOverride = 'include' | 'exclude' | null
 
 /** 저장할 수 없는 값이 있으면 오류를 던진다. */
 export function assertValidTransaction(t: Transaction): void {

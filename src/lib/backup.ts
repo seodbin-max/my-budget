@@ -55,6 +55,8 @@ const shape =
   (v) =>
     isObject(v) && Object.entries(fields).every(([key, ok]) => ok(v[key]))
 
+const perfOverride: Check_ = (v) => v === undefined || v === null || v === 'include' || v === 'exclude'
+
 const transactionShape = shape({
   id: str,
   date: str,
@@ -67,6 +69,7 @@ const transactionShape = shape({
   kind: oneOf('expense', 'saving'),
   source: oneOf('import', 'manual', 'fixed', 'installment'),
   needsCheck: bool,
+  perfOverride,
 })
 const installmentShape = shape({
   id: str,
@@ -79,6 +82,7 @@ const installmentShape = shape({
   amounts: listOf(int),
   startFrom: int,
   status: oneOf('active', 'paidOff', 'cancelled'),
+  perfOverride,
 })
 const fixedRuleShape = shape({
   id: str,
